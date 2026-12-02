@@ -1,6 +1,6 @@
 # motion_master（RL 精简版）
 
-CR1 人形机器人运动控制程序，包含两种普通 RL 行走、跑步、RL 站立、坐下/起立、跪姿/跪姿起立，以及准备与安全停机状态。
+CR1 人形机器人运动控制程序，包含两种普通 RL 行走、跑步、RL 站立、坐下/起立、跪姿/跪姿起立、拳击，以及准备与安全停机状态。
 
 ## 状态与模型
 
@@ -17,6 +17,13 @@ CR1 人形机器人运动控制程序，包含两种普通 RL 行走、跑步、
 | MimicControl_ChairUp_Mode | `0x1100F` | motion 5：CR1STANDARD 坐下到站立 |
 | MimicControl_Kneel_Mode | `0x11010` | motion 6：`mimic/dunxia_policy/shoot_down.onnx` + 对应 NPZ |
 | MimicControl_Kneel_StandUp_Mode | `0x11011` | motion 7：`mimic/zhanli_policy/shoot_up.onnx` + 对应 NPZ |
+| MimicControl_Fight_Mode | `0x11014` | motion 10：`mimic/fight/model_5999.onnx`，拳击，末帧保持 |
+| RLControl_StandTalking_Mode | `0x11015` | motion 11：Stand 下肢 + 双臂讲解 |
+| RLControl_StandRightPlease_Mode | `0x11016` | motion 12：Stand 下肢 + 右边请 |
+| RLControl_StandSalute_Mode | `0x11017` | motion 13：Stand 下肢 + 敬礼 |
+| MjlabControl_Walk2Run_Mode | `0x11018` | motion 14：mjrun |
+| RLControl_StandSaluteLeftArm_Mode | `0x11019` | motion 15：Stand 下肢 + 碰拳 |
+| RLControl_StandLeftPlease_Mode | `0x1101A` | motion 16：Stand 下肢 + 左边请 |
 | ZeroPos | `0x20001` | 回零位、进入 RL 的准备状态 |
 | ZeroCalibration | `0x20004` | 零位校准 |
 | SuspendedStand | `0x20006` | 悬架起立、进入 RL 的准备状态 |
@@ -38,7 +45,7 @@ AmpControl_GunShootWalk_Mode 从 `/opt/robot/share/motion_master/policy/amp/std_
 
 - `amp/` 存放 NiRenWalk、GunShootWalk、Walk2Run 和 MJLab 模型。NiRenWalk 使用 `amp/nirenxingzou_fuzai/policy_15500.onnx`；GunShootWalk 使用 `amp/std_amp_2.onnx`；Walk2Run 使用 `amp/1028_run/policy_run_2.onnx`。
 - `rl/` 存放 RLControl_Stand_Mode 使用的 `RL_stand.onnx`。
-- `mimic/` 存放坐下、起立、跪姿和跪姿起立的模型、NPZ 参考动作及清单。MimicControl_Kneel_Mode/MimicControl_Kneel_StandUp_Mode 当前使用 `1125_mimic` 的 `shoot_down.onnx`/`shoot_up.onnx` 与两份 `*_groundfix_kneel.npz`；导出已把同一份参考帧嵌入 ONNX，旧 `dunxia.onnx`、`model_19999.onnx`、`qili.onnx` 和旧 YAML 均保留。
+- `mimic/` 存放坐下、起立、跪姿、跪姿起立和拳击的模型及清单。拳击模型位于 `mimic/fight/model_5999.onnx`。MimicControl_Kneel_Mode/MimicControl_Kneel_StandUp_Mode 当前使用 `1125_mimic` 的 `shoot_down.onnx`/`shoot_up.onnx` 与两份 `*_groundfix_kneel.npz`；导出已把同一份参考帧嵌入 ONNX，旧 `dunxia.onnx`、`model_19999.onnx`、`qili.onnx` 和旧 YAML 均保留。
 
 AmpControl_Walk2Run_Mode 是 motion 2 的跑步状态，使用 `/opt/robot/share/motion_master/policy/amp/1028_run/policy_run_2.onnx` 和 `Run1027` 参数，速度范围 X [-1, 2] m/s、Y ±0.6 m/s、Yaw ±1 rad/s。
 
@@ -51,6 +58,30 @@ CR1 Standard 可从普通「RL模式」、RL站立或「跑步」切入 `mjrun`�
 `mjrun` 可退出到 `AmpControl_NiRenWalk_Mode`、`AmpControl_GunShootWalk_Mode`、`RLControl_Stand_Mode`、`AmpControl_Walk2Run_Mode`、`MimicControl_Kneel_Mode`、`MimicControl_ChairDown_Mode`、`ZeroPos` 和 `JointDamping`。切回普通行走时先松开摇杆、确认停稳。
 
 离线检查：`ctest --test-dir build/offline-tests -R '^cr1_mjlab_control_walk2run$' --output-on-failure`。
+
+### 拳击（fight）
+
+CR1 Standard 可从 `AmpControl_NiRenWalk_Mode`、持枪行走、RL Stand、跑步或 mjrun 发送 `0x11014` 进入 `MimicControl_Fight_Mode`。策略加载 `mimic/fight/model_5999.onnx`，以 50 Hz 运行 1180 帧内嵌参考，播完后保持末帧，直到操作者选择 RL 行走、持枪行走、跑步、RL Stand、回零或阻尼。拳击期间速度指令固定为零。
+
+策略观测为 111 维，顺序为 21 维参考关节位置、21 维参考关节速度、3 维投影重力、3 维 base 角速度、21 维当前关节位置减默认角、21 维当前关节速度和 21 维上一帧动作。新模型不再使用 `motion_anchor_pos_b`、`motion_anchor_ori_b` 或 `base_lin_vel`，因此不再依赖当前硬件缺失的根位置和线速度反馈。
+
+模型路径可用 `MIMIC_CONTROL_FIGHT_MODE_POLICY_DIR` 覆盖；默认安装到 `/opt/robot/share/motion_master/policy/mimic/fight`。键盘模式使用 `K` 进入拳击，`C`、`V`、`J` 分别退出到 RL 行走、跑步和 RL Stand。
+
+### 上肢动作
+
+五个上肢动作只允许从 `AmpControl_NiRenWalk_Mode`（`0x11`，手柄「RL模式」）进入，正常流程只允许回到 `0x11`。不开放上肢动作之间直接切换，也不允许从持枪、跑步、RL Stand、mjrun、椅子、跪姿或拳击直接进入。收到回到 RL 的请求后，先保持 Stand 下肢控制，以 2.4 秒 smoothstep 将双臂收到 Stand 标称下垂姿态；参考轨迹和实测 8 个手臂关节都到位后才切回 `0x11`。
+
+上肢规划复用 PRO 版的手臂目标与时间参数，但 Standard 每侧只有肩 pitch/roll/yaw 和肘 4 个关节，PRO 的腕部 3 个关节不参与映射。下肢仍由 `rl/RL_stand.onnx` 控制：
+
+| 动作 | DDS | 规划 |
+| --- | --- | --- |
+| 双臂讲解 | `RLControl_StandTalking_Mode 0x11015` | 3 秒到达讲解姿态，随后肩 yaw 与肘持续正弦摆动 |
+| 右边请 | `RLControl_StandRightPlease_Mode 0x11016` | 双臂 3 秒 quintic 到达右侧指引姿态 |
+| 左边请 | `RLControl_StandLeftPlease_Mode 0x1101A` | 双臂 3 秒同步到达左侧指引姿态 |
+| 敬礼 | `RLControl_StandSalute_Mode 0x11017` | 右臂经胸前、抬起、敬礼三段轨迹，3 秒到位 |
+| 碰拳 | `RLControl_StandSaluteLeftArm_Mode 0x11019` | 左臂 3 秒到达预设碰拳姿态 |
+
+键盘模式在 `0x11` 下使用 `1`～`5` 依次选择双臂讲解、右边请、左边请、敬礼和碰拳，按 `C` 请求收臂并回到 RL。
 
 CR1 Standard 的悬挂起立（SuspendedStand）初始姿态使用双肘 +1.2 rad，回零（ZeroPos）使用双肘 −0.2 rad。进入 RL Stand（RLControl_Stand_Mode，DDS `0x1100C`）时，RL/MimicControl_Kneel_StandUp_Mode 来源以双肘 +1.2 rad 为目标，AmpControl_Walk2Run_Mode/MimicControl_ChairUp_Mode 来源以 −0.4 rad 为目标。
 
@@ -70,13 +101,13 @@ CR1STANDARD 坐下/起立流程：从任意普通 RL 行走或 AmpControl_Walk2R
 
 离线检查命令：`python3 -B tests/test_sit_stand.py`，需要系统 g++ 和项目内的 x86 ONNX Runtime。测试独立读取 ONNX 常量，与实际推理的观测、动作、关节顺序及每帧参考对比，并验证状态周期、末帧保持、重入、错误反馈和安全退出。测试使用模拟接口，不执行机器人动作；物理动作及目标 ARM 上的 20 ms 推理时限仍需实机验证。
 
-DDS 地址依次为 `0x11`（AmpControl_NiRenWalk_Mode）、`0x1100B`（AmpControl_GunShootWalk_Mode）、`0x1100C`（RLControl_Stand_Mode）、`0x1100D`（AmpControl_Walk2Run_Mode）、`0x1100E`（MimicControl_ChairDown_Mode）、`0x1100F`（MimicControl_ChairUp_Mode）、`0x11010`（MimicControl_Kneel_Mode）、`0x11011`（MimicControl_Kneel_StandUp_Mode）。motion_8 / `0x11012` 和 motion_9 / `0x11013` 是站立内的双肘命令。
+DDS 地址依次为 `0x11`（AmpControl_NiRenWalk_Mode）、`0x1100B`（AmpControl_GunShootWalk_Mode）、`0x1100C`（RLControl_Stand_Mode）、`0x1100D`（AmpControl_Walk2Run_Mode）、`0x1100E`（MimicControl_ChairDown_Mode）、`0x1100F`（MimicControl_ChairUp_Mode）、`0x11010`（MimicControl_Kneel_Mode）、`0x11011`（MimicControl_Kneel_StandUp_Mode）、`0x11014`（MimicControl_Fight_Mode）、`0x11015`（Talking）、`0x11016`（RightPlease）、`0x11017`（Salute）、`0x11018`（mjrun）、`0x11019`（FistBump）、`0x1101A`（LeftPlease）。motion_8 / `0x11012` 和 motion_9 / `0x11013` 是站立内的双肘命令。
 
 跪姿和跪姿起立各自使用独立状态和 BeyondMimic runner。键盘 `G` 从 RL/AmpControl_Walk2Run_Mode/Stand 进入跪姿；`H` 在跪姿完成后起立。MimicControl_Kneel_StandUp_Mode 完成后可请求 RL、RLControl_Stand_Mode、AmpControl_Walk2Run_Mode、坐下或再次进入跪姿。Retroid 的 `Y` / Skydroid 的 `D` 在 MimicControl_Kneel_Mode 中请求 MimicControl_Kneel_StandUp_Mode。详情见 [SQUAT_1026.md](docs/SQUAT_1026.md)。
 
 ### MuJoCo 动作画面
 
-使用 CR1 Standard 21 轴模型回放当前四个 ONNX 的内嵌参考轨迹。动画可点开查看；座椅仅示意，画面不是闭环控制或实机稳定性验证。现场操作见[展示流程](../展示流程.md)。
+使用 CR1 Standard 21 轴 MuJoCo 模型回放动作。`simulation/mujoco/standard/DR02_std.xml` 是 Standard 自己的模型，`tools/render_upper_body_mujoco.py` 按本项目的上肢规划逐帧生成 WebP；未使用 PRO 的 XML 或 PRO 的现有动画资源。渲染图保留 Stand 下肢姿态，左臂蓝色、右臂橙色，使用蓝灰棋盘格地面，并按双脚可见几何自动计算根高度，避免悬空。座椅仅示意，画面不是闭环控制或实机稳定性验证。现场操作见[展示流程](../展示流程.md)。
 
 | `MimicControl_ChairDown_Mode`（坐姿） | `MimicControl_ChairUp_Mode`（坐姿起立） |
 | --- | --- |

@@ -607,6 +607,12 @@ graph TD
 | `MimicControl_ChairUp_Mode` | `0x1100F` | 椅子起立 |
 | `MimicControl_Kneel_Mode` | `0x11010` | 跪姿 |
 | `MimicControl_Kneel_StandUp_Mode` | `0x11011` | 跪姿起立 |
+| `MimicControl_Fight_Mode` | `0x11014` | 拳击，末帧保持 |
+| `RLControl_StandTalking_Mode` | `0x11015` | Stand 下肢 + 双臂讲解 |
+| `RLControl_StandRightPlease_Mode` | `0x11016` | Stand 下肢 + 右边请 |
+| `RLControl_StandSalute_Mode` | `0x11017` | Stand 下肢 + 敬礼 |
+| `RLControl_StandSaluteLeftArm_Mode` | `0x11019` | Stand 下肢 + 碰拳 |
+| `RLControl_StandLeftPlease_Mode` | `0x1101A` | Stand 下肢 + 左边请 |
 | `StandElbowMinus04` | `0x11012` | RL 站立内双肘 −0.4 rad |
 | `StandElbowPlus12` | `0x11013` | RL 站立内双肘 +1.2 rad |
 | `ZeroPos` | `0x20001` | 回零位 |
@@ -616,6 +622,8 @@ graph TD
 | `Action` 范围 | `0x3000 ~ 0x3004` | 动作指令 |
 
 > DDS 接口内置**证书权限过滤**：当前接受 `WaitingForStand / JointDamping / AmpControl_NiRenWalk_Mode / AmpControl_GunShootWalk_Mode / AmpControl_Walk2Run_Mode / RLControl_Stand_Mode` 及全部已注册 Mimic 动作。NiRenWalk 默认加载 `/opt/robot/share/motion_master/policy/amp/nirenxingzou_fuzai/policy_15500.onnx`。
+
+`RLControl_StandTalking_Mode`、`RLControl_StandRightPlease_Mode`、`RLControl_StandLeftPlease_Mode`、`RLControl_StandSalute_Mode`、`RLControl_StandSaluteLeftArm_Mode` 五个上肢状态只允许从 `AmpControl_NiRenWalk_Mode 0x11` 进入，正常只允许回到 `0x11`。请求返回后先完成 2.4 秒收臂并等待 8 个手臂关节实测到位；`JointDamping` 和 `ZeroPos` 仍作为安全出口。
 
 ### 9.3 DDS 话题清单
 
