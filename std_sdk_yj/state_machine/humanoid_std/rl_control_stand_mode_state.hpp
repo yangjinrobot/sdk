@@ -165,6 +165,7 @@ public:
             case RobotMotionState::AmpControl_Walk2Run_Mode: return StateName::kAmpControlWalk2RunMode;
             case RobotMotionState::MjlabControl_Walk2Run_Mode: return StateName::kMjlabControlWalk2RunMode;
             case RobotMotionState::MimicControl_Kneel_Mode: return StateName::kMimicControlKneelMode;
+            case RobotMotionState::MimicControl_Fight_Mode: return StateName::kMimicControlFightMode;
             case RobotMotionState::MimicControl_ChairDown_Mode: return StateName::kMimicControlChairDownMode;
             case RobotMotionState::SuspendedStand: return StateName::kSuspendedStand;
             case RobotMotionState::WaitingForStand: return StateName::kIdle;

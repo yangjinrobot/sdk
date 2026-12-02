@@ -15,6 +15,7 @@ int main() {
     static_assert(MimicControl_ChairUp_Mode == 0x1100F && MimicControl_Kneel_Mode == 0x11010);
     static_assert(MimicControl_Kneel_StandUp_Mode == 0x11011);
     static_assert(StandElbowMinus04 == 0x11012 && StandElbowPlus12 == 0x11013);
+    static_assert(MimicControl_Fight_Mode == 0x11014);
     for (uint32_t source : {uint32_t(AmpControl_NiRenWalk_Mode), uint32_t(AmpControl_GunShootWalk_Mode), uint32_t(AmpControl_Walk2Run_Mode),
                             uint32_t(RLControl_Stand_Mode),
                             uint32_t(MimicControl_ChairUp_Mode), uint32_t(MimicControl_Kneel_StandUp_Mode)}) {
@@ -67,6 +68,7 @@ int main() {
     Check(NormalizeMotionStateCommand(0x2000E) == MimicControl_ChairUp_Mode);
     Check(NormalizeMotionStateCommand(0x18) == MimicControl_ChairDown_Mode);
     Check(NormalizeMotionStateCommand(0x19) == MimicControl_ChairUp_Mode);
+    Check(NormalizeMotionStateCommand(0x11014) == MimicControl_Fight_Mode);
     for (uint32_t code = 0x1100B; code <= 0x1101E; ++code)
         Check(NormalizeMotionStateCommand(code) == code);
     Check(GamepadMotionTarget(CR1STANDARD, MimicControl_Kneel_Mode, MimicControl_Kneel_Mode, false, true, false, false, false) == MimicControl_Kneel_StandUp_Mode);
@@ -82,6 +84,22 @@ int main() {
     Check(GamepadMotionTarget(CR1STANDARD, MimicControl_ChairDown_Mode, MimicControl_ChairUp_Mode, false, false, false, false, false) == MimicControl_ChairUp_Mode);
     Check(GamepadMotionTarget(CR1STANDARD, MimicControl_ChairUp_Mode, MimicControl_ChairUp_Mode, false, false, true, false, false) == AmpControl_NiRenWalk_Mode);
     Check(GamepadMotionTarget(CR1STANDARD, MimicControl_ChairUp_Mode, MimicControl_ChairUp_Mode, false, false, false, true, false) == AmpControl_Walk2Run_Mode);
+    UserCommand fight_command{};
+    fight_command.target_mode = MimicControl_Fight_Mode;
+    Check(CanRequestMimicControlFight(RLControl_Stand_Mode, fight_command));
+    Check(CanRequestMimicControlFight(AmpControl_Walk2Run_Mode, fight_command));
+    Check(!CanRequestMimicControlFight(MimicControl_Kneel_Mode, fight_command));
+    Check(GamepadMotionTarget(CR1STANDARD, MimicControl_Fight_Mode, MimicControl_Fight_Mode, false, false, true, false, false) == AmpControl_NiRenWalk_Mode);
+    Check(GamepadMotionTarget(CR1STANDARD, MimicControl_Fight_Mode, MimicControl_Fight_Mode, false, false, false, true, false) == AmpControl_Walk2Run_Mode);
+    Check(IsMjlabControlWalk2RunExitMotionState(MimicControl_Fight_Mode));
+    UserCommand upper_request{};
+    upper_request.target_mode = RLControl_StandLeftPlease_Mode;
+    Check(CanRequestUpperBodyGesture(AmpControl_NiRenWalk_Mode, upper_request));
+    Check(!CanRequestUpperBodyGesture(RLControl_Stand_Mode, upper_request));
+    Check(!CanRequestUpperBodyGesture(RLControl_StandTalking_Mode, upper_request));
+    Check(!CanRequestUpperBodyGesture(MimicControl_Kneel_Mode, upper_request));
+    Check(GamepadMotionTarget(CR1STANDARD, RLControl_StandLeftPlease_Mode, RLControl_StandLeftPlease_Mode, false, false, true, false, false) == AmpControl_NiRenWalk_Mode);
+    Check(GamepadMotionTarget(CR1STANDARD, RLControl_StandLeftPlease_Mode, RLControl_StandLeftPlease_Mode, false, false, false, true, false) == RLControl_StandLeftPlease_Mode);
     for (uint32_t state : {uint32_t(WaitingForStand), uint32_t(JointDamping), uint32_t(ZeroPos), uint32_t(SuspendedStand)})
         Check(GamepadMotionTarget(CR1STANDARD, state, state, true, true, true, true, false) == state);
     // Seated state cannot switch directly to walking.

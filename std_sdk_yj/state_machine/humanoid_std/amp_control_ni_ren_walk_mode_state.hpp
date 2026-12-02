@@ -446,6 +446,11 @@ namespace humanoid_std {
             if(robot_name_ == RobotName::CR1STANDARD &&
                user_command.target_mode == RobotMotionState::MimicControl_Kneel_Mode) return StateName::kMimicControlKneelMode;
             if(robot_name_ == RobotName::CR1STANDARD &&
+               user_command.target_mode == RobotMotionState::MimicControl_Fight_Mode) return StateName::kMimicControlFightMode;
+            if(robot_name_ == RobotName::CR1STANDARD &&
+               IsUpperBodyGestureMode(user_command.target_mode))
+                return static_cast<StateName>(user_command.target_mode);
+            if(robot_name_ == RobotName::CR1STANDARD &&
                user_command.target_mode == RobotMotionState::MimicControl_ChairDown_Mode) {
                 if (RequiresRLControlStandTransition(motion_state_, user_command.target_mode))
                     return StateName::kRLControlStandMode;

@@ -181,6 +181,12 @@ public:
             case StateName::kRLControlStandMode:
             case StateName::kMimicControlChairDownMode:
             case StateName::kMimicControlChairUpMode:
+            case StateName::kMimicControlFightMode:
+            case StateName::kRLControlStandTalkingMode:
+            case StateName::kRLControlStandRightPleaseMode:
+            case StateName::kRLControlStandSaluteMode:
+            case StateName::kRLControlStandSaluteLeftArmMode:
+            case StateName::kRLControlStandLeftPleaseMode:
                 return joint_damping_controller_;
             default:
                 std::cerr << "error state name" << std::endl;

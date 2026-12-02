@@ -176,6 +176,7 @@ set_target_properties(motion_master PROPERTIES
 )
 target_compile_definitions(motion_master PRIVATE
     MIMIC_POLICY_SOURCE_DIR="${CR1_POLICY_DIR}/policy/mimic"
+    FIGHT_POLICY_SOURCE_DIR="${CR1_POLICY_DIR}/policy/mimic/fight"
     RL_POLICY_SOURCE_DIR="${CR1_POLICY_DIR}/policy/rl")
 
 add_library(onnxruntime SHARED IMPORTED)

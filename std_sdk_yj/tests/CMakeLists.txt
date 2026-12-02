@@ -88,5 +88,46 @@ add_test(NAME cr1_mimic_control_chair
     COMMAND "${CR1_TEST_PYTHON}" -B "${CMAKE_CURRENT_SOURCE_DIR}/test_sit_stand.py")
 add_test(NAME cr1_mimic_control_kneel
     COMMAND "${CR1_TEST_PYTHON}" -B "${CMAKE_CURRENT_SOURCE_DIR}/test_squat.py")
+add_executable(test_mimic_control_fight_mode_policy
+    test_mimic_control_fight_mode_policy.cpp
+    "${policy_dir}/src/mimic_control_fight_mode_policy_runner.cpp"
+)
+target_compile_features(test_mimic_control_fight_mode_policy PRIVATE cxx_std_17)
+target_compile_definitions(test_mimic_control_fight_mode_policy PRIVATE EIGEN_DONT_ALIGN_STATICALLY)
+target_compile_options(test_mimic_control_fight_mode_policy PRIVATE -UNDEBUG)
+target_include_directories(test_mimic_control_fight_mode_policy PRIVATE
+    "${policy_dir}/include"
+    "${PROJECT_SOURCE_DIR}/types"
+    "${PROJECT_SOURCE_DIR}/utils"
+    "${PROJECT_SOURCE_DIR}/state_machine"
+    "${PROJECT_SOURCE_DIR}/third_party/eigen"
+    "${onnx_dir}/include"
+)
+target_link_libraries(test_mimic_control_fight_mode_policy PRIVATE
+    "${onnx_dir}/lib/libonnxruntime.so" Threads::Threads)
+add_test(NAME cr1_mimic_control_fight
+    COMMAND test_mimic_control_fight_mode_policy
+            "${policy_dir}/policy/mimic/fight")
+add_executable(test_rl_control_stand_upper_body
+    test_rl_control_stand_upper_body.cpp
+    "${policy_dir}/src/rl_control_stand_mode_policy_runner.cpp"
+    "${policy_dir}/src/rl_control_stand_upper_body_mode_policy_runner.cpp"
+)
+target_compile_features(test_rl_control_stand_upper_body PRIVATE cxx_std_17)
+target_compile_definitions(test_rl_control_stand_upper_body PRIVATE EIGEN_DONT_ALIGN_STATICALLY)
+target_compile_options(test_rl_control_stand_upper_body PRIVATE -UNDEBUG)
+target_include_directories(test_rl_control_stand_upper_body PRIVATE
+    "${policy_dir}/include"
+    "${PROJECT_SOURCE_DIR}/types"
+    "${PROJECT_SOURCE_DIR}/utils"
+    "${PROJECT_SOURCE_DIR}/state_machine"
+    "${PROJECT_SOURCE_DIR}/third_party/eigen"
+    "${onnx_dir}/include"
+)
+target_link_libraries(test_rl_control_stand_upper_body PRIVATE
+    "${onnx_dir}/lib/libonnxruntime.so" Threads::Threads)
+add_test(NAME cr1_rl_control_stand_upper_body
+    COMMAND test_rl_control_stand_upper_body
+            "${policy_dir}/policy/rl/RL_stand.onnx")
 add_test(NAME cr1_amp_control_walk2run_mode_deceleration
     COMMAND "${CR1_TEST_PYTHON}" -B "${CMAKE_CURRENT_SOURCE_DIR}/test_nirenwalk_deceleration.py")

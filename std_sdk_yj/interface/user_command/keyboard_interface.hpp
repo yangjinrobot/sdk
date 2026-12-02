@@ -59,6 +59,10 @@ class KeyboardInterface : public UserCommandInterface {
               << "  Transitions: zeropos/suspended stand -> C; RL -> V; run -> C\n"
               << "  Kneel: G (MimicControl_Kneel_Mode) from AmpControl_Walk2Run_Mode/"
                  "RLControl_Stand_Mode; H (MimicControl_Kneel_StandUp_Mode) only after kneel\n"
+              << "  Fight: K enters MimicControl_Fight_Mode from upright locomotion; "
+                 "C/V/J exit to RL/run/stand\n"
+              << "  Upper body: 1 talking, 2 welcome, 3 right salute, "
+                 "4 left-arm gesture, 5 please; C returns to RL\n"
               << "  Sit/stand:  RL/run -> T (sit); seated -> Y (stand)\n"
               << "             after standing: C (RL) / V (run); Z or R exits\n"
               << "  Velocity:  W/S/A/D/Q/E work in RL and run\n"
@@ -146,6 +150,31 @@ class KeyboardInterface : public UserCommandInterface {
             usr_cmd_->target_mode = RobotMotionState::MimicControl_Kneel_Mode;
           if (key == 'h' && current_state == RobotMotionState::MimicControl_Kneel_Mode)
             usr_cmd_->target_mode = RobotMotionState::MimicControl_Kneel_StandUp_Mode;
+          if (key == 'k' &&
+              (current_state == RobotMotionState::AmpControl_NiRenWalk_Mode ||
+               current_state == RobotMotionState::AmpControl_GunShootWalk_Mode ||
+               current_state == RobotMotionState::AmpControl_Walk2Run_Mode ||
+               current_state == RobotMotionState::RLControl_Stand_Mode ||
+               current_state == RobotMotionState::MjlabControl_Walk2Run_Mode))
+            usr_cmd_->target_mode = RobotMotionState::MimicControl_Fight_Mode;
+          const bool upper_body_source =
+              current_state == RobotMotionState::AmpControl_NiRenWalk_Mode;
+          if (upper_body_source) {
+            if (key == '1') usr_cmd_->target_mode = RobotMotionState::RLControl_StandTalking_Mode;
+            if (key == '2') usr_cmd_->target_mode = RobotMotionState::RLControl_StandRightPlease_Mode;
+            if (key == '3') usr_cmd_->target_mode = RobotMotionState::RLControl_StandLeftPlease_Mode;
+            if (key == '4') usr_cmd_->target_mode = RobotMotionState::RLControl_StandSalute_Mode;
+            if (key == '5') usr_cmd_->target_mode = RobotMotionState::RLControl_StandSaluteLeftArm_Mode;
+          }
+          if (IsUpperBodyGestureMode(current_state) && key == 'c')
+            usr_cmd_->target_mode = RobotMotionState::AmpControl_NiRenWalk_Mode;
+          if (IsUpperBodyGestureMode(current_state) && key == 'z')
+            usr_cmd_->target_mode = RobotMotionState::ZeroPos;
+          if (current_state == RobotMotionState::MimicControl_Fight_Mode) {
+            if (key == 'c') usr_cmd_->target_mode = RobotMotionState::AmpControl_NiRenWalk_Mode;
+            if (key == 'v') usr_cmd_->target_mode = RobotMotionState::AmpControl_Walk2Run_Mode;
+            if (key == 'j') usr_cmd_->target_mode = RobotMotionState::RLControl_Stand_Mode;
+          }
           if (current_state == RobotMotionState::MimicControl_Kneel_StandUp_Mode) {
             if (key == 'c') usr_cmd_->target_mode = RobotMotionState::AmpControl_NiRenWalk_Mode;
             if (key == 'v') usr_cmd_->target_mode = RobotMotionState::AmpControl_Walk2Run_Mode;
@@ -153,6 +182,9 @@ class KeyboardInterface : public UserCommandInterface {
           }
           if (key == 'z' && (current_state == RobotMotionState::MimicControl_Kneel_Mode ||
                             current_state == RobotMotionState::MimicControl_Kneel_StandUp_Mode))
+            usr_cmd_->target_mode = RobotMotionState::ZeroPos;
+          if (key == 'z' &&
+              current_state == RobotMotionState::MimicControl_Fight_Mode)
             usr_cmd_->target_mode = RobotMotionState::ZeroPos;
         }
 

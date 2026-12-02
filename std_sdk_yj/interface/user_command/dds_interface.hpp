@@ -150,6 +150,12 @@ public:
                 case RobotMotionState::MimicControl_ChairUp_Mode:       // 0x1100F
                 case RobotMotionState::MimicControl_Kneel_Mode:         // 0x11010
                 case RobotMotionState::MimicControl_Kneel_StandUp_Mode: // 0x11011
+                case RobotMotionState::MimicControl_Fight_Mode:         // 0x11014
+                case RobotMotionState::RLControl_StandTalking_Mode:        // motion 11
+                case RobotMotionState::RLControl_StandRightPlease_Mode:    // motion 12
+                case RobotMotionState::RLControl_StandSalute_Mode:         // motion 13
+                case RobotMotionState::RLControl_StandSaluteLeftArm_Mode:  // motion 15
+                case RobotMotionState::RLControl_StandLeftPlease_Mode:     // motion 16
                 case RobotMotionCommand::StandElbowMinus04:             // motion 8
                 case RobotMotionCommand::StandElbowPlus12:              // motion 9
                 case RobotMotionState::ZeroPos:              // 0x20001
@@ -247,6 +253,30 @@ public:
             std::cout << "[DDS] mjrun rejected: current=0x" << std::hex << current
                       << " target=0x" << usr_cmd_->target_mode << std::dec
                       << " safe=" << usr_cmd_->safe_control_mode << std::endl;
+            return;
+        }
+        if (state == RobotMotionState::MimicControl_Fight_Mode && !CanRequestMimicControlFight(current, *usr_cmd_)) {
+            logger_DDS_cmd.warn("MimicControl_Fight_Mode rejected: current=0x%x target=0x%x safe=%u",
+                                current, usr_cmd_->target_mode, usr_cmd_->safe_control_mode);
+            std::cout << "[DDS] fight rejected: current=0x" << std::hex << current
+                      << " target=0x" << usr_cmd_->target_mode << std::dec
+                      << " safe=" << usr_cmd_->safe_control_mode << std::endl;
+            return;
+        }
+        if (IsUpperBodyGestureMode(state) &&
+            !CanRequestUpperBodyGesture(
+                current, state, usr_cmd_->safe_control_mode)) {
+            logger_DDS_cmd.warn(
+                "UpperBody gesture 0x%x rejected: current=0x%x safe=%u",
+                state, current, usr_cmd_->safe_control_mode);
+            return;
+        }
+        if (IsUpperBodyGestureMode(current) &&
+            state != RobotMotionState::JointDamping &&
+            state != RobotMotionState::ZeroPos &&
+            state != RobotMotionState::AmpControl_NiRenWalk_Mode) {
+            logger_DDS_cmd.warn(
+                "UpperBody gesture exit rejected: target=0x%x", state);
             return;
         }
         if (current == RobotMotionState::MjlabControl_Walk2Run_Mode && state != RobotMotionState::JointDamping &&

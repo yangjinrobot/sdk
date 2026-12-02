@@ -447,6 +447,8 @@ namespace humanoid_std {
             if(robot_name_ == RobotName::CR1STANDARD &&
                user_command.target_mode == RobotMotionState::MimicControl_Kneel_Mode) return StateName::kMimicControlKneelMode;
             if(robot_name_ == RobotName::CR1STANDARD &&
+               user_command.target_mode == RobotMotionState::MimicControl_Fight_Mode) return StateName::kMimicControlFightMode;
+            if(robot_name_ == RobotName::CR1STANDARD &&
                user_command.target_mode == RobotMotionState::MimicControl_ChairDown_Mode)
                 return entry_transition_.active()
                     ? StateName::kAmpControlGunShootWalkMode

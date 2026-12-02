@@ -9,4 +9,6 @@ set(CR1_POLICY_SOURCES
     "${CMAKE_CURRENT_LIST_DIR}/src/mimic_control_chair_up_mode_policy_runner.cpp"
     "${CMAKE_CURRENT_LIST_DIR}/src/mimic_control_chair_down_mode_policy_runner.cpp"
     "${CMAKE_CURRENT_LIST_DIR}/src/mimic_control_kneel_stand_up_mode_policy_runner.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/src/mimic_control_fight_mode_policy_runner.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/src/rl_control_stand_upper_body_mode_policy_runner.cpp"
 )

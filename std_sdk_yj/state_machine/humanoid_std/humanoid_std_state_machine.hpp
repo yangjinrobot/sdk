@@ -15,6 +15,8 @@
 #include "humanoid_std/squat_preparation_state.hpp"
 #include "humanoid_std/mimic_control_chair_down_mode_state.hpp"
 #include "humanoid_std/mimic_control_kneel_stand_up_mode_state.hpp"
+#include "humanoid_std/mimic_control_fight_mode_state.hpp"
+#include "humanoid_std/rl_control_stand_upper_body_mode_state.hpp"
 
 namespace humanoid_std {
 
@@ -45,6 +47,18 @@ public:
                 return mimic_control_chair_down_mode_controller_;
             case StateName::kMimicControlChairUpMode:
                 return mimic_control_chair_up_mode_controller_;
+            case StateName::kMimicControlFightMode:
+                return mimic_control_fight_mode_controller_;
+            case StateName::kRLControlStandTalkingMode:
+                return rl_control_stand_talking_mode_controller_;
+            case StateName::kRLControlStandRightPleaseMode:
+                return rl_control_stand_right_please_mode_controller_;
+            case StateName::kRLControlStandSaluteMode:
+                return rl_control_stand_salute_mode_controller_;
+            case StateName::kRLControlStandSaluteLeftArmMode:
+                return rl_control_stand_salute_left_arm_mode_controller_;
+            case StateName::kRLControlStandLeftPleaseMode:
+                return rl_control_stand_left_please_mode_controller_;
             default:
                 return humanoid::HumanoidStateMachine::GetStateControllerPtr(state_name);
         }
@@ -87,6 +101,34 @@ private:
             robot_name_, "mimic_control_kneel_mode", data_ptr);
         mimic_control_kneel_stand_up_mode_controller_ = std::make_shared<MimicControlKneelStandUpModeState>(
             robot_name_, "mimic_control_kneel_stand_up_mode", data_ptr);
+        mimic_control_fight_mode_controller_ = std::make_shared<MimicControlFightModeState>(
+            robot_name_, "mimic_control_fight_mode", data_ptr);
+        rl_control_stand_talking_mode_controller_ =
+            std::make_shared<RLControlStandUpperBodyModeState>(
+                robot_name_, "rl_control_stand_talking_mode", data_ptr,
+                RLControlStandUpperBodyModePolicyRunner::Gesture::Talking,
+                RobotMotionState::RLControl_StandTalking_Mode);
+        rl_control_stand_right_please_mode_controller_ =
+            std::make_shared<RLControlStandUpperBodyModeState>(
+                robot_name_, "rl_control_stand_right_please_mode", data_ptr,
+                RLControlStandUpperBodyModePolicyRunner::Gesture::RightPlease,
+                RobotMotionState::RLControl_StandRightPlease_Mode);
+        rl_control_stand_salute_mode_controller_ =
+            std::make_shared<RLControlStandUpperBodyModeState>(
+                robot_name_, "rl_control_stand_salute_mode", data_ptr,
+                RLControlStandUpperBodyModePolicyRunner::Gesture::SaluteRight,
+                RobotMotionState::RLControl_StandSalute_Mode);
+        rl_control_stand_salute_left_arm_mode_controller_ =
+            std::make_shared<RLControlStandUpperBodyModeState>(
+                robot_name_, "rl_control_stand_salute_left_arm_mode",
+                data_ptr,
+                RLControlStandUpperBodyModePolicyRunner::Gesture::SaluteLeft,
+                RobotMotionState::RLControl_StandSaluteLeftArm_Mode);
+        rl_control_stand_left_please_mode_controller_ =
+            std::make_shared<RLControlStandUpperBodyModeState>(
+                robot_name_, "rl_control_stand_left_please_mode", data_ptr,
+                RLControlStandUpperBodyModePolicyRunner::Gesture::LeftPlease,
+                RobotMotionState::RLControl_StandLeftPlease_Mode);
     }
 
     std::shared_ptr<StateBase> amp_control_ni_ren_walk_mode_controller_;
@@ -97,6 +139,12 @@ private:
     std::shared_ptr<StateBase> rl_control_stand_mode_controller_;
     std::shared_ptr<StateBase> mimic_control_kneel_mode_controller_;
     std::shared_ptr<StateBase> mimic_control_kneel_stand_up_mode_controller_;
+    std::shared_ptr<StateBase> mimic_control_fight_mode_controller_;
+    std::shared_ptr<StateBase> rl_control_stand_talking_mode_controller_;
+    std::shared_ptr<StateBase> rl_control_stand_right_please_mode_controller_;
+    std::shared_ptr<StateBase> rl_control_stand_salute_mode_controller_;
+    std::shared_ptr<StateBase> rl_control_stand_salute_left_arm_mode_controller_;
+    std::shared_ptr<StateBase> rl_control_stand_left_please_mode_controller_;
     std::shared_ptr<StateBase> mimic_control_chair_down_mode_controller_, mimic_control_chair_up_mode_controller_;
 };
 

@@ -79,6 +79,7 @@ public:
             case RobotMotionState::RLControl_Stand_Mode: return StateName::kRLControlStandMode;
             case RobotMotionState::AmpControl_Walk2Run_Mode: return StateName::kAmpControlWalk2RunMode;
             case RobotMotionState::MimicControl_Kneel_Mode: return StateName::kMimicControlKneelMode;
+            case RobotMotionState::MimicControl_Fight_Mode: return StateName::kMimicControlFightMode;
             case RobotMotionState::MimicControl_ChairDown_Mode: return StateName::kMimicControlChairDownMode;
             case RobotMotionState::AmpControl_GunShootWalk_Mode:
                 return stopped_frames_ >= kStoppedFrames && policy_tick_ == 0

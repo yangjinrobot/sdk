@@ -21,10 +21,13 @@ inline uint32_t GamepadMotionTarget(types::RobotName robot, uint32_t state,
     if (state == RobotMotionState::MimicControl_Kneel_StandUp_Mode || state == RobotMotionState::RLControl_Stand_Mode ||
         state == RobotMotionState::MimicControl_ChairUp_Mode || state == RobotMotionState::AmpControl_GunShootWalk_Mode ||
         state == RobotMotionState::AmpControl_NiRenWalk_Mode ||
-        state == RobotMotionState::AmpControl_Walk2Run_Mode) {
+        state == RobotMotionState::AmpControl_Walk2Run_Mode ||
+        state == RobotMotionState::MimicControl_Fight_Mode) {
         if (rl) return RobotMotionState::AmpControl_NiRenWalk_Mode;
         if (niren) return RobotMotionState::AmpControl_Walk2Run_Mode;
     }
+    if (IsUpperBodyGestureMode(state) && rl)
+        return RobotMotionState::AmpControl_NiRenWalk_Mode;
     return pending;
 }
 } // namespace interface

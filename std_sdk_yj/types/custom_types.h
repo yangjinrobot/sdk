@@ -29,8 +29,16 @@ namespace types{
         MimicControl_ChairUp_Mode       = 0x1100F,  // motion 5：坐姿起立
         MimicControl_Kneel_Mode         = 0x11010,  // motion 6：跪姿
         MimicControl_Kneel_StandUp_Mode = 0x11011,  // motion 7：跪姿起立
+        MimicControl_Fight_Mode         = 0x11014,  // motion_10：拳击
 
-        MjlabControl_Walk2Run_Mode      = 0x11018,  // mjrun
+        RLControl_StandTalking_Mode          = 0x11015,  // motion 11：双臂讲解
+        RLControl_StandRightPlease_Mode      = 0x11016,  // motion 12：右边请
+        RLControl_StandSalute_Mode           = 0x11017,  // motion 13：敬礼
+
+        MjlabControl_Walk2Run_Mode      = 0x11018,  // motion 14：mjrun
+
+        RLControl_StandSaluteLeftArm_Mode    = 0x11019,  // motion 15：碰拳
+        RLControl_StandLeftPlease_Mode       = 0x1101A,  // motion 16：左边请
 
         ZeroPos         = 0x20001,    //回零位
         ZeroCalibration = 0x20004,    //通过打限位校准零位
@@ -97,6 +105,45 @@ namespace types{
                command.target_mode != RobotMotionState::ZeroPos;
     }
 
+    inline bool CanRequestMimicControlFight(uint32_t state, const UserCommand& command) {
+        const bool source_allows_fight =
+            state == RobotMotionState::AmpControl_NiRenWalk_Mode ||
+            state == RobotMotionState::AmpControl_GunShootWalk_Mode ||
+            state == RobotMotionState::RLControl_Stand_Mode ||
+            state == RobotMotionState::AmpControl_Walk2Run_Mode ||
+            state == RobotMotionState::MjlabControl_Walk2Run_Mode;
+        return source_allows_fight && command.safe_control_mode == 0 &&
+               command.target_mode != RobotMotionState::JointDamping &&
+               command.target_mode != RobotMotionState::ZeroPos;
+    }
+
+    inline bool IsUpperBodyGestureMode(uint32_t state) {
+        switch (state) {
+            case RobotMotionState::RLControl_StandTalking_Mode:
+            case RobotMotionState::RLControl_StandRightPlease_Mode:
+            case RobotMotionState::RLControl_StandSalute_Mode:
+            case RobotMotionState::RLControl_StandSaluteLeftArm_Mode:
+            case RobotMotionState::RLControl_StandLeftPlease_Mode:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    inline bool CanRequestUpperBodyGesture(
+        uint32_t state, uint32_t target, uint32_t safe_control_mode) {
+        const bool source_allows_gesture =
+            state == RobotMotionState::AmpControl_NiRenWalk_Mode;
+        return source_allows_gesture && safe_control_mode == 0 &&
+               IsUpperBodyGestureMode(target);
+    }
+
+    inline bool CanRequestUpperBodyGesture(
+        uint32_t state, const UserCommand& command) {
+        return CanRequestUpperBodyGesture(
+            state, command.target_mode, command.safe_control_mode);
+    }
+
     inline bool IsMjlabControlWalk2RunExitMotionState(uint32_t state) {
         switch (state) {
             case RobotMotionState::JointDamping:
@@ -104,6 +151,7 @@ namespace types{
             case RobotMotionState::AmpControl_GunShootWalk_Mode:
             case RobotMotionState::RLControl_Stand_Mode:
             case RobotMotionState::AmpControl_Walk2Run_Mode:
+            case RobotMotionState::MimicControl_Fight_Mode:
             case RobotMotionState::MimicControl_Kneel_Mode:
             case RobotMotionState::MimicControl_ChairDown_Mode:
             case RobotMotionState::ZeroPos:
@@ -133,6 +181,12 @@ namespace types{
         kMimicControlChairUpMode       = RobotMotionState::MimicControl_ChairUp_Mode,
         kMimicControlKneelMode         = RobotMotionState::MimicControl_Kneel_Mode,
         kMimicControlKneelStandUpMode  = RobotMotionState::MimicControl_Kneel_StandUp_Mode,
+        kMimicControlFightMode         = RobotMotionState::MimicControl_Fight_Mode,
+        kRLControlStandTalkingMode     = RobotMotionState::RLControl_StandTalking_Mode,
+        kRLControlStandRightPleaseMode = RobotMotionState::RLControl_StandRightPlease_Mode,
+        kRLControlStandSaluteMode      = RobotMotionState::RLControl_StandSalute_Mode,
+        kRLControlStandSaluteLeftArmMode = RobotMotionState::RLControl_StandSaluteLeftArm_Mode,
+        kRLControlStandLeftPleaseMode  = RobotMotionState::RLControl_StandLeftPlease_Mode,
         kZeroPos      = RobotMotionState::ZeroPos,
         kZeroCalibration = RobotMotionState::ZeroCalibration,
 
